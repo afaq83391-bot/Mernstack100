@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100-Day MERN Stack Challenge</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg-elevated: #1a1a1a;
+    --card: #222222;
+    --card-hover: #2a2a2a;
+    --border: #333333;
+    --fg: #f0ece4;
+    --fg-muted: #8a8478;
+    --accent: #e8a630;
+    --accent-glow: rgba(232, 166, 48, 0.25);
+    --mongo: #4DB33D;
+    --express: #888888;
+    --react: #61DAFB;
+    --node: #68A063;
+    --completed: #e8a630;
+    --streak: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  /* Background atmosphere */
+  .bg-atmosphere {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    animation: blobFloat 20s ease-in-out infinite;
+  }
+
+  .bg-blob:nth-child(1) {
+    width: 600px; height: 600px;
+    background: var(--accent);
+    top: -200px; left: -100px;
+    animation-delay: 0s;
+  }
+
+  .bg-blob:nth-child(2) {
+    width: 500px; height: 500px;
+    background: var(--react);
+    bottom: -150px; right: -100px;
+    animation-delay: -7s;
+    opacity: 0.07;
+  }
+
+  .bg-blob:nth-child(3) {
+    width: 400px; height: 400px;
+    background: var(--mongo);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: -14s;
+    opacity: 0.06;
+  }
+
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -40px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* Noise overlay */
+  .noise-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px;
+  }
+
+  /* Grid pattern */
+  .grid-pattern {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(232,166,48,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,166,48,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .main-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Progress ring */
+  .progress-ring-circle {
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+
+  /* Day card */
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, transparent 60%, var(--accent-glow));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .day-card:hover {
+    border-color: rgba(232,166,48,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  .day-card:hover::before {
+    opacity: 1;
+  }
+
+  .day-card.completed {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(232,166,48,0.08), var(--card));
+  }
+
+  .day-card.completed .day-number {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .day-card.hidden-card {
+    display: none;
+  }
+
+  .day-number {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    background: rgba(255,255,255,0.06);
+    color: var(--fg-muted);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  /* Stack badge */
+  .stack-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stack-mongo { background: rgba(77,179,61,0.15); color: var(--mongo); }
+  .stack-express { background: rgba(136,136,136,0.15); color: #bbb; }
+  .stack-react { background: rgba(97,218,251,0.15); color: var(--react); }
+  .stack-node { background: rgba(104,160,99,0.15); color: var(--node); }
+  .stack-full { background: rgba(232,166,48,0.15); color: var(--accent); }
+
+  /* Filter buttons */
+  .filter-btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(232,166,48,0.3);
+    color: var(--fg);
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  /* Stat card */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+  }
+
+  .stat-card.stat-total::after { background: var(--accent); }
+  .stat-card.stat-streak::after { background: var(--streak); }
+  .stat-card.stat-node::after { background: var(--node); }
+  .stat-card.stat-express::after { background: var(--express); }
+  .stat-card.stat-mongo::after { background: var(--mongo); }
+  .stat-card.stat-react::after { background: var(--react); }
+
+  /* Phase header */
+  .phase-header {
+    position: relative;
+    padding-left: 20px;
+  }
+
+  .phase-header::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px;
+    width: 4px;
+    height: calc(100% - 8px);
+    border-radius: 4px;
+  }
+
+  .phase-node::before { background: var(--node); }
+  .phase-express::before { background: var(--express); }
+  .phase-mongo::before { background: var(--mongo); }
+  .phase-react::before { background: var(--react); }
+  .phase-full::before { background: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1000;
+    padding: 14px 24px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 900;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    padding: 20px;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-content {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    max-width: 520px;
+    width: 100%;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.show .modal-content {
+    transform: scale(1) translateY(0);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  /* Entry animations */
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .fade-in-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Hero title animation */
+  @keyframes titleGlow {
+    0%, 100% { text-shadow: none; }
+    50% { text-shadow: 0 0 40px var(--accent-glow); }
+  }
+
+  .hero-title {
+    animation: titleGlow 4s ease-in-out infinite;
+  }
+
+  /* Checkmark animation */
+  @keyframes checkPop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .check-pop {
+    animation: checkPop 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .day-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .stat-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .hero-title {
+      font-size: 2.5rem !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stat-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Milestone banner */
+  .milestone-banner {
+    background: linear-gradient(135deg, rgba(232,166,48,0.12), rgba(255,107,53,0.08));
+    border: 1px solid rgba(232,166,48,0.25);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    animation: slideDown 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .milestone-banner.show {
+    display: flex;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Button styles */
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg-muted);
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--fg-muted);
+    color: var(--fg);
+  }
+
+  .search-input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px 10px 42px;
+    color: var(--fg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    max-width: 300px;
+    outline: none;
+    transition: border-color 0.25s;
+  }
+
+  .search-input::placeholder {
+    color: var(--fg-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-atmosphere">
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+</div>
+<div class="grid-pattern"></div>
+<div class="noise-overlay"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle" style="color: var(--accent);"></i>
+  <span id="toast-msg">Day completed!</span>
+</div>
+
+<!-- Reset Modal -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-content">
+    <h3 class="text-xl font-bold mb-3" style="font-family: 'Space Grotesk';">Reset All Progress?</h3>
+    <p style="color: var(--fg-muted); line-height: 1.6; margin-bottom: 28px;">
+      This will clear all your completed days and streak data. This action cannot be undone.
+    </p>
+    <div class="flex gap-3 justify-end">
+      <button class="btn-ghost" onclick="closeResetModal()">Cancel</button>
+      <button class="btn-primary" style="background: #e53e3e;" onclick="confirmReset()">Reset Everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+  <!-- Header / Nav -->
+  <header class="sticky top-0 z-50" style="background: rgba(15,15,15,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div style="width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-fire" style="color:var(--bg);font-size:18px;"></i>
+        </div>
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:18px;">MERN 100</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="headerStreak" style="color:var(--streak);font-weight:600;font-size:14px;">
+          <i class="fas fa-bolt"></i> <span id="headerStreakNum">0</span> day streak
+        </span>
+        <button class="btn-ghost" style="padding:8px 14px;font-size:13px;" onclick="openResetModal()">
+          <i class="fas fa-rotate-left"></i> Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="max-w-7xl mx-auto px-6 pt-20 pb-16">
+    <div class="fade-in-up" id="heroSection">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center gap-12">
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="stack-badge stack-full" style="font-size:11px;padding:4px 12px;">
+              <i class="fas fa-rocket"></i> 100-Day Challenge
+            </span>
+          </div>
+          <h1 class="hero-title" style="font-size:3.5rem;font-weight:700;line-height:1.1;margin-bottom:20px;">
+            Master the<br>
+            <span style="color:var(--accent);">MERN Stack</span>
+          </h1>
+          <p style="color:var(--fg-muted);font-size:18px;line-height:1.7;max-width:520px;margin-bottom:32px;">
+            From zero to full-stack developer in 100 days. Node.js, Express, MongoDB, React — build real projects and track every step of your journey.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#challenges" class="btn-primary" style="padding:14px 28px;font-size:16px;">
+              Start Coding <i class="fas fa-arrow-down" style="margin-left:6px;"></i>
+            </a>
+            <button class="btn-ghost" style="padding:14px 28px;font-size:16px;" onclick="exportProgress()">
+              <i class="fas fa-download" style="margin-right:6px;"></i> Export Progress
+            </button>
+          </div>
+        </div>
+        <!-- Progress Ring -->
+        <div class="flex flex-col items-center gap-4" style="min-width:200px;">
+          <div style="position:relative;width:180px;height:180px;">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="78" fill="none" stroke="var(--border)" stroke-width="8"/>
+              <circle id="progressRing" class="progress-ring-circle" cx="90" cy="90" r="78" fill="none"
+                stroke="var(--accent)" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="490" stroke-dashoffset="490"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+              <div id="progressPercent" style="font-family:'Space Grotesk';font-size:36px;font-weight:700;">0%</div>
+              <div style="color:var(--fg-muted);font-size:12px;font-weight:500;">COMPLETE</div>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <span id="completedCount" style="font-family:'Space Grotesk';font-size:20px;font-weight:700;">0</span>
+            <span style="color:var(--fg-muted);font-size:14px;"> / 100 days</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="max-w-7xl mx-auto px-6 pb-12">
+    <div class="stat-grid grid grid-cols-3 lg:grid-cols-6 gap-4 fade-in-up" id="statsSection">
+      <div class="stat-card stat-total">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Total</div>
+        <div id="statTotal" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;">0</div>
+      </div>
+      <div class="stat-card stat-streak">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Streak</div>
+        <div id="statStreak" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;">0</div>
+      </div>
+      <div class="stat-card stat-node">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Node</div>
+        <div id="statNode" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;color:var(--node);">0</div>
+      </div>
+      <div class="stat-card stat-express">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Express</div>
+        <div id="statExpress" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;color:var(--express);">0</div>
+      </div>
+      <div class="stat-card stat-mongo">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Mongo</div>
+        <div id="statMongo" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;color:var(--mongo);">0</div>
+      </div>
+      <div class="stat-card stat-react">
+        <div style="color:var(--fg-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">React</div>
+        <div id="statReact" style="font-family:'Space Grotesk';font-size:28px;font-weight:700;color:var(--react);">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Milestone Banner -->
+  <section class="max-w-7xl mx-auto px-6 pb-8">
+    <div class="milestone-banner" id="milestoneBanner">
+      <div style="width:48px;height:48px;border-radius:12px;background:rgba(232,166,48,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-trophy" style="color:var(--accent);font-size:22px;"></i>
+      </div>
+      <div>
+        <div style="font-family:'Space Grotesk';font-weight:700;font-size:16px;" id="milestoneTitle">Milestone Reached!</div>
+        <div style="color:var(--fg-muted);font-size:14px;" id="milestoneMsg">You've completed 25 days!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Challenges Section -->
+  <section id="challenges" class="max-w-7xl mx-auto px-6 pb-24">
+    <!-- Filters -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 fade-in-up" id="filterSection">
+      <div class="flex flex-wrap gap-2">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">
+          <i class="fas fa-layer-group"></i> All
+        </button>
+        <button class="filter-btn" data-filter="node" onclick="setFilter('node', this)">
+          <i class="fab fa-node-js"></i> Node
+        </button>
+        <button class="filter-btn" data-filter="express" onclick="setFilter('express', this)">
+          <i class="fas fa-server"></i> Express
+        </button>
+        <button class="filter-btn" data-filter="mongo" onclick="setFilter('mongo', this)">
+          <i class="fas fa-database"></i> Mongo
+        </button>
+        <button class="filter-btn" data-filter="react" onclick="setFilter('react', this)">
+          <i class="fab fa-react"></i> React
+        </button>
+        <button class="filter-btn" data-filter="full" onclick="setFilter('full', this)">
+          <i class="fas fa-layer-group"></i> Full Stack
+        </button>
+      </div>
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--fg-muted);font-size:14px;"></i>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search challenges..." oninput="searchChallenges(this.value)">
+      </div>
+    </div>
+
+    <!-- Day Grid -->
+    <div id="dayGrid" class="day-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Generated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;">
+      <i class="fas fa-search" style="font-size:48px;color:var(--border);margin-bottom:16px;"></i>
+      <p style="color:var(--fg-muted);font-size:16px;">No challenges match your search.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="border-top:1px solid var(--border);padding:32px 0;">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div style="color:var(--fg-muted);font-size:13px;">
+        100-Day MERN Challenge Tracker — Your progress is saved locally in the browser.
+      </div>
+      <div class="flex items-center gap-4" style="color:var(--fg-muted);font-size:13px;">
+        <span>M</span><span style="color:var(--mongo);">●</span>
+        <span>E</span><span style="color:var(--express);">●</span>
+        <span>R</span><span style="color:var(--react);">●</span>
+        <span>N</span><span style="color:var(--node);">●</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ============================================================
+// 100-Day MERN Challenge Data
+// ============================================================
+const challenges = [
+  // PHASE 1: Node.js Fundamentals (Days 1-20)
+  { day: 1, title: "Node.js Setup & First Script", desc: "Install Node.js, set up VS Code, create your first server.js with console.log and process info.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 2, title: "Modules & require()", desc: "Understand CommonJS modules, create custom modules, use require() and module.exports.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 3, title: "NPM & package.json", desc: "Initialize projects with npm init, install packages, understand dependencies vs devDependencies.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 4, title: "File System Basics", desc: "Read, write, append, and delete files using the fs module (sync and async methods).", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 5, title: "Path & OS Modules", desc: "Work with file paths using path module, get OS info, environment variables with process.env.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 6, title: "Events & EventEmitters", desc: "Create custom EventEmitters, listen for events, understand the event-driven architecture.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 7, title: "Buffers & Streams", desc: "Create and manipulate Buffers, read/write streams for large file processing.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 8, title: "Readable & Writable Streams", desc: "Pipe streams together, handle backpressure, process data chunk by chunk.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 9, title: "Error Handling in Node", desc: "Try/catch, error events, uncaughtException, unhandledRejection, and graceful shutdown.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 10, title: "Async/Await Deep Dive", desc: "Promises, async/await patterns, Promise.all, Promise.race, and error handling in async code.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 11, title: "HTTP Module - Raw Server", desc: "Build a raw HTTP server, handle requests, parse URLs, send different status codes.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 12, title: "Child Processes", desc: "Spawn, exec, fork child processes. Run system commands from Node.js.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 13, title: "Utility: Build a File Organizer", desc: "CLI tool that sorts files in a folder by extension into categorized subdirectories.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 14, title: "Utility: CLI Weather Tool", desc: "Build a command-line weather app using a free weather API and Node HTTP module.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 15, title: "Utility: Markdown to HTML", desc: "Read a .md file, parse basic markdown syntax, output clean HTML.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 16, title: "Worker Threads", desc: "Use worker_threads for CPU-intensive tasks, pass data between main and worker threads.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 17, title: "Cluster Module", desc: "Scale your Node app across multiple CPU cores using the cluster module.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 18, title: "Debugging Node.js", desc: "Use Chrome DevTools, node inspect, console methods, and VS Code debugger for Node apps.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 19, title: "Performance & Memory", desc: "Monitor memory usage, identify memory leaks, use process.memoryUsage() and heap snapshots.", stack: "node", phase: "Node.js Fundamentals" },
+  { day: 20, title: "Node.js Mini Project: Task CLI", desc: "Build a full CLI task manager with add, list, complete, delete commands using readline.", stack: "node", phase: "Node.js Fundamentals" },
+
+  // PHASE 2: Express.js (Days 21-40)
+  { day: 21, title: "Express Setup & First Route", desc: "Install Express, create a basic server, set up GET routes with response methods.", stack: "express", phase: "Express.js" },
+  { day: 22, title: "Routing Deep Dive", desc: "Route parameters, query strings, multiple handlers, and route chaining.", stack: "express", phase: "Express.js" },
+  { day: 23, title: "Middleware Fundamentals", desc: "Build custom middleware, understand the request-response cycle, next() function.", stack: "express", phase: "Express.js" },
+  { day: 24, title: "Built-in & Third-party Middleware", desc: "Use express.json(), urlencoded, morgan for logging, and helmet for security.", stack: "express", phase: "Express.js" },
+  { day: 25, title: "Serving Static Files", desc: "Use express.static(), organize public folder, serve images, CSS, and HTML files.", stack: "express", phase: "Express.js" },
+  { day: 26, title: "Template Engines - EJS", desc: "Set up EJS, pass data to views, use partials, conditionals, and loops in templates.", stack: "express", phase: "Express.js" },
+  { day: 27, title: "REST API Design Principles", desc: "Understand REST conventions, resource naming, HTTP methods, and status codes.", stack: "express", phase: "Express.js" },
+  { day: 28, title: "REST API - CRUD Operations", desc: "Build a complete CRUD API for a resource (e.g., books) with in-memory data.", stack: "express", phase: "Express.js" },
+  { day: 29, title: "Request Validation", desc: "Validate incoming data manually, send proper 400 errors, structure error responses.", stack: "express", phase: "Express.js" },
+  { day: 30, title: "Error Handling Middleware", desc: "Create centralized error handling, custom error classes, and consistent error responses.", stack: "express", phase: "Express.js" },
+  { day: 31, title: "Express Router", desc: "Modularize routes into separate files using express.Router(), organize API endpoints.", stack: "express", phase: "Express.js" },
+  { day: 32, title: "Project: Blog API Structure", desc: "Set up a structured Blog API with routes for posts, comments, and users using Router.", stack: "express", phase: "Express.js" },
+  { day: 33, title: "Authentication Basics - JWT", desc: "Implement JWT token generation, verification, and protected routes.", stack: "express", phase: "Express.js" },
+  { day: 34, title: "Auth: Register & Login", desc: "Build user registration and login endpoints with password hashing (bcrypt).", stack: "express", phase: "Express.js" },
+  { day: 35, title: "Auth Middleware", desc: "Create auth middleware to protect routes, handle token expiration and invalid tokens.", stack: "express", phase: "Express.js" },
+  { day: 36, title: "File Uploads with Multer", desc: "Handle single and multiple file uploads, validate file types and sizes.", stack: "express", phase: "Express.js" },
+  { day: 37, title: "Rate Limiting & Security", desc: "Implement express-rate-limit, cors configuration, and security best practices.", stack: "express", phase: "Express.js" },
+  { day: 38, title: "API Documentation", desc: "Write API docs with Swagger/OpenAPI, add route descriptions and examples.", stack: "express", phase: "Express.js" },
+  { day: 39, title: "Environment Config with dotenv", desc: "Manage environment variables across development and production with dotenv.", stack: "express", phase: "Express.js" },
+  { day: 40, title: "Project: Complete REST API", desc: "Build a polished Todo API with auth, validation, error handling, and documentation.", stack: "express", phase: "Express.js" },
+
+  // PHASE 3: MongoDB & Mongoose (Days 41-60)
+  { day: 41, title: "MongoDB Installation & Compass", desc: "Install MongoDB locally, set up Compass GUI, understand database and collection concepts.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 42, title: "CRUD in MongoDB Shell", desc: "Insert, find, update, delete documents using the mongo shell.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 43, title: "Query Operators", desc: "Comparison ($gt, $lt, $eq), logical ($and, $or, $nor), and element operators.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 44, title: "Projection, Sort & Limit", desc: "Control which fields return, sort results, paginate with skip and limit.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 45, title: "Update Operators Deep Dive", desc: "$set, $unset, $inc, $push, $pull, $addToSet, array filters, and upsert.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 46, title: "Aggregation Framework Basics", desc: "$match, $group, $project, $sort stages. Build basic aggregation pipelines.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 47, title: "Advanced Aggregation", desc: "$lookup (joins), $unwind, $facet, $bucket, and complex pipeline chaining.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 48, title: "Indexing for Performance", desc: "Create single and compound indexes, use explain() to analyze query performance.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 49, title: "Mongoose Setup & Schemas", desc: "Connect to MongoDB with Mongoose, define schemas with types, required, and defaults.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 50, title: "Mongoose Models & CRUD", desc: "Create models, perform CRUD operations using Mongoose methods (save, find, findById, etc.).", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 51, title: "Schema Validation", desc: "Built-in validators, custom validators, error messages, and sanitize inputs.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 52, title: "Virtuals & Methods", desc: "Define virtual properties, instance methods, and static methods on schemas.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 53, title: "Document Middleware (Hooks)", desc: "Pre/post save, remove, and validate hooks. Hash passwords before saving.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 54, title: "Population (References)", desc: "Set up ObjectId references, use .populate() to resolve related documents.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 55, title: "One-to-Many & Many-to-Many", desc: "Model relationships: embedding vs referencing, parent-child patterns.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 56, title: "Pagination Implementation", desc: "Build cursor-based and offset-based pagination with Mongoose.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 57, title: "Full-text Search", desc: "Create text indexes, use $text operator for search functionality in your API.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 58, title: "Transactions", desc: "Implement MongoDB sessions and transactions for multi-document atomic operations.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 59, title: "MongoDB Atlas & Cloud", desc: "Set up a free MongoDB Atlas cluster, connect remotely, configure IP whitelist and auth.", stack: "mongo", phase: "MongoDB & Mongoose" },
+  { day: 60, title: "Project: E-commerce Data Layer", desc: "Design and implement the complete data layer for an e-commerce app with users, products, orders, and reviews.", stack: "mongo", phase: "MongoDB & Mongoose" },
+
+  // PHASE 4: React Fundamentals to Advanced (Days 61-80)
+  { day: 61, title: "Create React App vs Vite", desc: "Set up a React project with Vite, understand the project structure and build process.", stack: "react", phase: "React" },
+  { day: 62, title: "JSX & Components", desc: "Write JSX syntax, create functional components, understand the component tree.", stack: "react", phase: "React" },
+  { day: 63, title: "Props & Component Composition", desc: "Pass props, use children prop, compose components together for reusable UI.", stack: "react", phase: "React" },
+  { day: 64, title: "useState Hook", desc: "Manage component state with useState, handle different data types, update state correctly.", stack: "react", phase: "React" },
+  { day: 65, title: "useEffect Hook", desc: "Side effects, dependency array, cleanup functions, and avoiding infinite loops.", stack: "react", phase: "React" },
+  { day: 66, title: "Conditional Rendering & Lists", desc: "Render conditionally with &&, ternary, and map arrays to render lists with keys.", stack: "react", phase: "React" },
+  { day: 67, title: "Event Handling in React", desc: "Handle click, change, submit events. Pass arguments to event handlers. Form basics.", stack: "react", phase: "React" },
+  { day: 68, title: "Controlled Forms & Validation", desc: "Build controlled form inputs, validate on change/submit, show error messages.", stack: "react", phase: "React" },
+  { day: 69, title: "useRef & useId Hooks", desc: "Access DOM elements with useRef, persist values across renders, generate unique IDs.", stack: "react", phase: "React" },
+  { day: 70, title: "Custom Hooks", desc: "Extract logic into reusable custom hooks: useLocalStorage, useFetch, useDebounce.", stack: "react", phase: "React" },
+  { day: 71, title: "Context API", desc: "Create and consume context, avoid prop drilling, build a theme or auth context.", stack: "react", phase: "React" },
+  { day: 72, title: "useReducer Hook", desc: "Manage complex state with useReducer, define actions and reducer functions.", stack: "react", phase: "React" },
+  { day: 73, title: "React Router v6", desc: "Set up routes, nested routes, dynamic parameters, useNavigate, and Link components.", stack: "react", phase: "React" },
+  { day: 74, title: "Protected Routes & Auth UI", desc: "Create protected route components, build login/register forms connected to context.", stack: "react", phase: "React" },
+  { day: 75, title: "Data Fetching Patterns", desc: "Fetch data in useEffect, handle loading/error states, build a custom useFetch hook.", stack: "react", phase: "React" },
+  { day: 76, title: "TanStack Query (React Query)", desc: "Install and configure React Query, useQuery for fetching, useMutation for POST/PUT/DELETE.", stack: "react", phase: "React" },
+  { day: 77, title: "Performance: useMemo & useCallback", desc: "Optimize re-renders with useMemo and useCallback, understand when to use them.", stack: "react", phase: "React" },
+  { day: 78, title: "React.memo & Code Splitting", desc: "Memoize components, lazy load routes with React.lazy and Suspense.", stack: "react", phase: "React" },
+  { day: 79, title: "Project: Task Manager UI", desc: "Build a complete task manager with CRUD, filtering, sorting, drag-and-drop reordering.", stack: "react", phase: "React" },
+  { day: 80, title: "Project: Dashboard with Charts", desc: "Create a data dashboard using Recharts or Chart.js with multiple chart types.", stack: "react", phase: "React" },
+
+  // PHASE 5: Full-Stack MERN Projects (Days 81-100)
+  { day: 81, title: "MERN Project: Auth System", desc: "Build a complete auth system: React login/register UI, Express JWT API, MongoDB user storage.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 82, title: "MERN Project: Blog - Backend", desc: "Create the blog API with posts CRUD, comments, categories, and user authorization.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 83, title: "MERN Project: Blog - Frontend", desc: "Build the blog frontend with post list, detail view, create/edit forms, and comment section.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 84, title: "MERN Project: Blog - Connect", desc: "Connect React frontend to Express API, handle auth tokens, error states, and loading.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 85, title: "Image Upload & Cloudinary", desc: "Integrate Cloudinary for image uploads, resize on the fly, and display in React components.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 86, title: "MERN Project: E-commerce Backend", desc: "Products API with categories, variants, inventory tracking, and order processing.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 87, title: "MERN Project: E-commerce Frontend", desc: "Product listing, detail pages, shopping cart context, and checkout flow UI.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 88, title: "MERN Project: E-commerce Cart & Orders", desc: "Implement cart persistence, order creation, order history, and Stripe payment intent API.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 89, title: "MERN Project: Real-time Chat Backend", desc: "Set up Socket.io on Express, handle rooms, private messages, and online status.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 90, title: "MERN Project: Chat Frontend", desc: "Build the chat UI with message bubbles, typing indicators, online users, and sound notifications.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 91, title: "MERN Project: Social Media Backend", desc: "User profiles, posts feed, likes, follows, and a notification system API.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 92, title: "MERN Project: Social Media Frontend", desc: "Infinite scroll feed, post creation with images, like/follow interactions, profile pages.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 93, title: "Advanced: Role-Based Access Control", desc: "Implement admin/user roles, permission middleware, and admin dashboard features.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 94, title: "Advanced: Email with Nodemailer", desc: "Send welcome emails, password reset tokens, and order confirmations via SMTP.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 95, title: "Advanced: Payment Integration", desc: "Full Stripe integration: checkout session, webhook handling, subscription billing.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 96, title: "Testing: Jest for Backend", desc: "Write unit tests for Express routes and Mongoose models using Jest and Supertest.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 97, title: "Testing: React Testing Library", desc: "Test React components, user interactions, mocked API calls, and context providers.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 98, title: "Deployment: Backend on Render/Railway", desc: "Deploy Express API, configure environment variables, set up MongoDB Atlas connection.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 99, title: "Deployment: Frontend on Vercel/Netlify", desc: "Deploy React app, configure API proxy, set up custom domain and HTTPS.", stack: "full", phase: "Full-Stack Projects" },
+  { day: 100, title: "Capstone: Portfolio & Reflection", desc: "Build your developer portfolio showcasing all MERN projects. Write about what you learned.", stack: "full", phase: "Full-Stack Projects" },
+];
+
+// ============================================================
+// State Management
+// ============================================================
+let completedDays = JSON.parse(localStorage.getItem('mern100_completed') || '[]');
+let currentFilter = 'all';
+let searchQuery = '';
+
+// ============================================================
+// Render Functions
+// ============================================================
+function getStackClass(stack) {
+  const map = { node: 'stack-node', express: 'stack-express', mongo: 'stack-mongo', react: 'stack-react', full: 'stack-full' };
+  return map[stack] || 'stack-full';
+}
+
+function getStackIcon(stack) {
+  const map = {
+    node: '<i class="fab fa-node-js"></i>',
+    express: '<i class="fas fa-server"></i>',
+    mongo: '<i class="fas fa-database"></i>',
+    react: '<i class="fab fa-react"></i>',
+    full: '<i class="fas fa-layer-group"></i>'
+  };
+  return map[stack] || '';
+}
+
+function getPhaseClass(phase) {
+  if (phase.includes('Node')) return 'phase-node';
+  if (phase.includes('Express')) return 'phase-express';
+  if (phase.includes('Mongo')) return 'phase-mongo';
+  if (phase.includes('React') && !phase.includes('Full')) return 'phase-react';
+  return 'phase-full';
+}
+
+function renderDays() {
+  const grid = document.getElementById('dayGrid');
+  const emptyState = document.getElementById('emptyState');
+  let html = '';
+  let currentPhase = '';
+  let visibleCount = 0;
+
+  challenges.forEach(c => {
+    // Filter logic
+    const matchesFilter = currentFilter === 'all' || c.stack === currentFilter;
+    const matchesSearch = searchQuery === '' ||
+      c.title.toLowerCase().includes(searchQuery) ||
+      c.desc.toLowerCase().includes(searchQuery) ||
+      c.day.toString().includes(searchQuery);
+
+    if (!matchesFilter || !matchesSearch) return;
+    visibleCount++;
+
+    // Phase header
+    if (c.phase !== currentPhase) {
+      currentPhase = c.phase;
+      html += `
+        <div class="col-span-full ${getPhaseClass(currentPhase)} phase-header" style="margin-top:${visibleCount > 1 ? '32px' : '0'};margin-bottom:8px;">
+          <h3 style="font-family:'Space Grotesk';font-size:20px;font-weight:700;">${currentPhase}</h3>
+          <p style="color:var(--fg-muted);font-size:13px;margin-top:2px;">
+            Days ${challenges.filter(ch => ch.phase === currentPhase)[0].day}–${challenges.filter(ch => ch.phase === currentPhase).pop().day}
+          </p>
+        </div>
+      `;
+    }
+
+    const isCompleted = completedDays.includes(c.day);
+
+    html += `
+      <div class="day-card ${isCompleted ? 'completed' : ''}" id="card-${c.day}" onclick="toggleDay(${c.day})">
+        <div style="display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1;">
+          <div class="day-number">${isCompleted ? '<i class="fas fa-check check-pop" style="font-size:13px;"></i>' : c.day}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+              <span style="font-family:'Space Grotesk';font-weight:600;font-size:15px;line-height:1.3;">${c.title}</span>
+            </div>
+            <p style="color:var(--fg-muted);font-size:13px;line-height:1.5;margin-bottom:8px;">${c.desc}</p>
+            <span class="stack-badge ${getStackClass(c.stack)}">${getStackIcon(c.stack)} ${c.stack === 'full' ? 'Full Stack' : c.stack.charAt(0).toUpperCase() + c.stack.slice(1)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  grid.innerHTML = html;
+  emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function updateStats() {
+  const total = completedDays.length;
+  const percent = Math.round((total / 100) * 100);
+
+  // Progress ring
+  const ring = document.getElementById('progressRing');
+  const circumference = 2 * Math.PI * 78; // ~490
+  ring.style.strokeDashoffset = circumference - (circumference * percent / 100);
+
+  // Text stats
+  document.getElementById('progressPercent').textContent = percent + '%';
+  document.getElementById('completedCount').textContent = total;
+  document.getElementById('statTotal').textContent = total;
+
+  // Streak calculation (consecutive from day 1)
+  let streak = 0;
+  for (let i = 1; i <= 100; i++) {
+    if (completedDays.includes(i)) streak++;
+    else break;
+  }
+  document.getElementById('statStreak').textContent = streak;
+  document.getElementById('headerStreakNum').textContent = streak;
+
+  // Per-stack counts
+  document.getElementById('statNode').textContent = challenges.filter(c => c.stack === 'node' && completedDays.includes(c.day)).length;
+  document.getElementById('statExpress').textContent = challenges.filter(c => c.stack === 'express' && completedDays.includes(c.day)).length;
+  document.getElementById('statMongo').textContent = challenges.filter(c => c.stack === 'mongo' && completedDays.includes(c.day)).length;
+  document.getElementById('statReact').textContent = challenges.filter(c => c.stack === 'react' && completedDays.includes(c.day)).length;
+
+  // Milestone check
+  checkMilestone(total);
+}
+
+function checkMilestone(total) {
+  const banner = document.getElementById('milestoneBanner');
+  const milestones = {
+    10: { title: "First Steps!", msg: "You've completed 10 days. The foundation is being laid." },
+    25: { title: "Quarter Way There!", msg: "25 days done. You're building real momentum." },
+    50: { title: "Halfway Point!", msg: "50 days complete. You know more than you think." },
+    75: { title: "Home Stretch!", msg: "75 days! Only 25 to go. You're almost there." },
+    100: { title: "Challenge Complete!", msg: "You did it! 100 days of MERN. You're a full-stack developer now." },
+  };
+
+  if (milestones[total]) {
+    document.getElementById('milestoneTitle').textContent = milestones[total].title;
+    document.getElementById('milestoneMsg').textContent = milestones[total].msg;
+    banner.classList.add('show');
+
+    if (total === 100) {
+      launchConfetti();
+    }
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+// ============================================================
+// Interactions
+// ============================================================
+function toggleDay(day) {
+  const idx = completedDays.indexOf(day);
+  if (idx > -1) {
+    completedDays.splice(idx, 1);
+    showToast(`Day ${day} unmarked`);
+  } else {
+    completedDays.push(day);
+    completedDays.sort((a, b) => a - b);
+    showToast(`Day ${day} completed!`);
+  }
+  localStorage.setItem('mern100_completed', JSON.stringify(completedDays));
+  renderDays();
+  updateStats();
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDays();
+}
+
+function searchChallenges(query) {
+  searchQuery = query.toLowerCase().trim();
+  renderDays();
+}
+
+// ============================================================
+// Toast
+// ============================================================
+let toastTimeout;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// Reset Modal
+// ============================================================
+function openResetModal() {
+  document.getElementById('resetModal').classList.add('show');
+}
+
+function closeResetModal() {
+  document.getElementById('resetModal').classList.remove('show');
+}
+
+function confirmReset() {
+  completedDays = [];
+  localStorage.removeItem('mern100_completed');
+  closeResetModal();
+  renderDays();
+  updateStats();
+  showToast('All progress has been reset');
+}
+
+// Close modal on overlay click
+document.getElementById('resetModal').addEventListener('click', function(e) {
+  if (e.target === this) closeResetModal();
+});
+
+// ============================================================
+// Export Progress
+// ============================================================
+function exportProgress() {
+  const total = completedDays.length;
+  const streak = (() => {
+    let s = 0;
+    for (let i = 1; i <= 100; i++) {
+      if (completedDays.includes(i)) s++;
+      else break;
+    }
+    return s;
+  })();
+
+  let text = `MERN 100-Day Challenge Progress\n`;
+  text += `================================\n`;
+  text += `Completed: ${total}/100 (${Math.round(total)}%)\n`;
+  text += `Current Streak: ${streak} days\n`;
+  text += `Date Exported: ${new Date().toLocaleDateString()}\n\n`;
+  text += `Completed Days:\n`;
+
+  challenges.forEach(c => {
+    if (completedDays.includes(c.day)) {
+      text += `  [x] Day ${c.day}: ${c.title}\n`;
+    }
+  });
+
+  text += `\nRemaining Days:\n`;
+  challenges.forEach(c => {
+    if (!completedDays.includes(c.day)) {
+      text += `  [ ] Day ${c.day}: ${c.title}\n`;
+    }
+  });
+
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mern-100-progress.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Progress exported successfully');
+}
+
+// ============================================================
+// Confetti
+// ============================================================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ['#e8a630', '#4DB33D', '#61DAFB', '#68A063', '#ff6b35', '#f0ece4'];
+
+  for (let i = 0; i < 200; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 4 + 2,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      opacity: 1
+    });
+  }
+
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frame++;
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.rotation += p.rotSpeed;
+      if (frame > 120) p.opacity -= 0.01;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+
+    if (frame < 300) {
+      requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  animate();
+}
+
+// ============================================================
+// Scroll Reveal (IntersectionObserver)
+// ============================================================
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+}
+
+// ============================================================
+// Keyboard shortcut: press 1-5 to filter
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  const keyMap = { '1': 'all', '2': 'node', '3': 'express', '4': 'mongo', '5': 'react', '6': 'full' };
+  if (keyMap[e.key]) {
+    const btn = document.querySelector(`.filter-btn[data-filter="${keyMap[e.key]}"]`);
+    if (btn) setFilter(keyMap[e.key], btn);
+  }
+});
+
+// ============================================================
+// Floating particles in hero
+// ============================================================
+function initHeroParticles() {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.4;';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  let w, h;
+  const dots = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 50; i++) {
+    dots.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.5 + 0.2
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    dots.forEach(d => {
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.x < 0) d.x = w;
+      if (d.x > w) d.x = 0;
+      if (d.y < 0) d.y = h;
+      if (d.y > h) d.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232, 166, 48, ${d.opacity})`;
+      ctx.fill();
+    });
+
+    // Draw connections
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = dots[i].x - dots[j].x;
+        const dy = dots[i].y - dots[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(dots[j].x, dots[j].y);
+          ctx.strokeStyle = `rgba(232, 166, 48, ${0.06 * (1 - dist / 150)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ============================================================
+// Init
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderDays();
+  updateStats();
+  initScrollReveal();
+  initHeroParticles();
+});
+</script>
+</body>
+</html>
